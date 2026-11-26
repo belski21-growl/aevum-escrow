@@ -1,0 +1,16 @@
+# Foundry build outputs
+out/
+cache/
+broadcast/
+
+# Node
+node_modules/
+
+# Secrets — NEVER commit keys. Scripts read keys from the environment only.
+.env
+.env.*
+*.key
+*.pem
+
+# Editor / OS
+.DS_Store

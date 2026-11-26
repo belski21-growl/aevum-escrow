@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AevumEscrow — Invoice Escrow on Aevum Testnet</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 2rem; }
+  label { display: block; margin: 0.5rem 0 0.2rem; font-weight: 600; }
+  input { width: 100%; padding: 0.5rem; box-sizing: border-box; }
+  button { margin: 0.5rem 0.25rem 0.5rem 0; padding: 0.5rem 1rem; cursor: pointer; }
+  #log { background: #f4f4f4; border: 1px solid #ccc; padding: 0.75rem; white-space: pre-wrap; word-break: break-all; min-height: 4rem; }
+  .muted { color: #555; font-size: 0.9rem; }
+  code { background: #eee; padding: 0 0.3em; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+<script src="./config.js"></script>
+</head>
+<body>
+<h1>AevumEscrow</h1>
+<p class="muted">Invoice escrow in tUSD8 on <b>Aevum Testnet</b> (chain 44005).
+Payer locks funds &rarr; payee marks delivered &rarr; payer releases.
+Refund if the deadline passes undelivered. No owner, no fees. Testnet only.</p>
+
+<p>
+  <button id="connectBtn">Connect MetaMask</button>
+  <button id="chainBtn">Add / Switch to Aevum Testnet</button>
+</p>
+<p id="account" class="muted">Not connected.</p>
+<p id="balances" class="muted"></p>
+
+<h2>Create escrow</h2>
+<label>Payee address <input id="payee" placeholder="0x..." /></label>
+<label>Amount (tUSD8, 6 decimals) <input id="amount" type="number" min="0" step="0.000001" placeholder="1" /></label>
+<label>Deadline (minutes from now) <input id="deadlineMin" type="number" min="1" placeholder="60" /></label>
+<label>Memo <input id="memo" placeholder="invoice #1" /></label>
+<button id="createBtn">Approve + Create escrow</button>
+
+<h2>Manage escrow</h2>
+<label>Escrow ID <input id="escrowId" type="number" min="0" placeholder="0" /></label>
+<button id="readBtn">Read state</button>
+<button id="deliverBtn">Mark delivered (payee)</button>
+<button id="releaseBtn">Release (payer)</button>
+<button id="refundBtn">Refund (payer, after deadline)</button>
+<p id="state"></p>
+
+<h2>Log</h2>
+<pre id="log"></pre>
+
+<script>
+const ESCROW_ABI = [
+  "function createEscrow(address payee, uint256 amount, uint256 deadline, string memo) returns (uint256 id)",
+  "function markDelivered(uint256 id)",
+  "function release(uint256 id)",
+  "function refund(uint256 id)",
+  "function getEscrow(uint256 id) view returns (tuple(address payer, address payee, address token, uint256 amount, uint256 deadline, string memo, uint8 state))",
+  "function nextId() view returns (uint256)",
+  "function token() view returns (address)",
+];
+const ERC20_ABI = [
+  "function approve(address spender, uint256 amount) returns (bool)",
+  "function allowance(address owner, address spender) view returns (uint256)",
+  "function balanceOf(address account) view returns (uint256)",
+  "function decimals() view returns (uint8)",
+];
+const STATES = ["FUNDED", "DELIVERED", "RELEASED", "REFUNDED"];
+
+let provider, signer, account, escrow, token;
+
+const $ = (id) => document.getElementById(id);
+function log(msg) { $("log").textContent += msg + "\n"; }
+function escrowReady() {
+  if (!signer) { log("Connect MetaMask first."); return false; }
+  if (CONFIG.ESCROW_ADDRESS === "0x0000000000000000000000000000000000000000") {
+    log("ESCROW_ADDRESS not set in config.js yet (contract not deployed).");
+    return false;
+  }
+  return true;
+}
+
+$("connectBtn").onclick = async () => {
+  if (!window.ethereum) { log("MetaMask not found."); return; }
+  provider = new ethers.BrowserProvider(window.ethereum);
+  await provider.send("eth_requestAccounts", []);
+  signer = await provider.getSigner();
+  account = await signer.getAddress();
+  escrow = new ethers.Contract(CONFIG.ESCROW_ADDRESS, ESCROW_ABI, signer);
+  token = new ethers.Contract(CONFIG.TUSD8, ERC20_ABI, signer);
+  $("account").textContent = "Connected: " + account;
+  log("Connected: " + account);
+  await refreshBalances();
+};
+
+$("chainBtn").onclick = async () => {
+  if (!window.ethereum) { log("MetaMask not found."); return; }
+  try {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CONFIG.CHAIN_ID_HEX }] });
+    log("Switched to Aevum Testnet (44005).");
+  } catch (e) {
+    if (e.code === 4902) {
+      await window.ethereum.request({
+        method: "wallet_addEthereumChain",
+        params: [{
+          chainId: CONFIG.CHAIN_ID_HEX, chainName: CONFIG.CHAIN_NAME,
+          nativeCurrency: CONFIG.CURRENCY, rpcUrls: [CONFIG.RPC_URL],
+          blockExplorerUrls: [CONFIG.EXPLORER_URL],
+        }],
+      });
+      log("Aevum Testnet added + switched.");
+    } else { log("Chain switch failed: " + (e.message || e)); }
+  }
+};
+
+async function refreshBalances() {
+  if (!account) return;
+  const tq = await provider.getBalance(account);
+  const tu = await token.balanceOf(account);
+  $("balances").textContent = `tQDAY: ${ethers.formatUnits(tq, 18)} | tUSD8: ${ethers.formatUnits(tu, 6)}`;
+}
+
+$("createBtn").onclick = async () => {
+  if (!escrowReady()) return;
+  try {
+    const payee = $("payee").value.trim();
+    const amount = ethers.parseUnits($("amount").value || "0", 6);
+    const deadline = Math.floor(Date.now() / 1000) + Number($("deadlineMin").value || "60") * 60;
+    const memo = $("memo").value || "";
+    const allowance = await token.allowance(account, CONFIG.ESCROW_ADDRESS);
+    if (allowance < amount) {
+      log("Approving tUSD8...");
+      const txA = await token.approve(CONFIG.ESCROW_ADDRESS, amount);
+      log("approve tx: " + txA.hash);
+      await txA.wait();
+    }
+    log("Creating escrow...");
+    const tx = await escrow.createEscrow(payee, amount, deadline, memo);
+    log("create tx: " + tx.hash);
+    const rc = await tx.wait();
+    log("Escrow created. Next ID now: " + (await escrow.nextId()));
+    await refreshBalances();
+  } catch (e) { log("Create failed: " + (e.shortMessage || e.message || e)); }
+};
+
+$("readBtn").onclick = async () => {
+  if (!escrowReady()) return;
+  try {
+    const id = $("escrowId").value || "0";
+    const e = await escrow.getEscrow(id);
+    $("state").textContent =
+      `#${id} — ${STATES[Number(e.state)]} | payer ${e.payer} | payee ${e.payee} | ` +
+      `amount ${ethers.formatUnits(e.amount, 6)} tUSD8 | deadline ${new Date(Number(e.deadline) * 1000).toISOString()} | memo "${e.memo}"`;
+    log(`Read #${id}: ${STATES[Number(e.state)]}`);
+  } catch (e) { log("Read failed: " + (e.shortMessage || e.message || e)); }
+};
+
+async function act(fn, label) {
+  if (!escrowReady()) return;
+  try {
+    const id = $("escrowId").value || "0";
+    log(label + " #" + id + "...");
+    const tx = await escrow[fn](id);
+    log(label + " tx: " + tx.hash);
+    await tx.wait();
+    log(label + " confirmed.");
+    await refreshBalances();
+  } catch (e) { log(label + " failed: " + (e.shortMessage || e.message || e)); }
+}
+$("deliverBtn").onclick = () => act("markDelivered", "Deliver");
+$("releaseBtn").onclick = () => act("release", "Release");
+$("refundBtn").onclick = () => act("refund", "Refund");
+</script>
+</body>
+</html>
