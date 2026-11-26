@@ -1,0 +1,46 @@
+### 1 - PROBLEM: an invoice is a promise. ###
+Invoices run on trust: the payer pays first, the supplier delivers later.
+When trust breaks, someone loses money.
+AevumEscrow locks the payment in a contract instead.
+
+### 2 - LIVE: escrow #2, 1 tUSD8 — two wallets. ###
+== AevumEscrow demo flow — TWO WALLETS ==
+chain: Aevum Testnet (44005), rpc: https://rpc-test.qday.info
+payer:  0x8F3E972f8006aE76D55385cF9Df8bF86160983AA
+payee:  0x363BB8fFb770ce36d31b2a5A7E595f3e952D7952 (separate wallet)
+escrow contract: 0x55b9460db2a22a9fA70A8cBe2c665804167A42e5
+next escrow id: 2
+
+[1] approve 1 tUSD8 -> escrow (payer)...
+    approve tx: 0x54a1c103cdf01ca273f9718bb6f42cc87e50078d15bc99b281a9b79216abb9a6 (block 4187894)
+    approve confirmed
+
+[2] createEscrow payee=0x363BB8fFb770ce36d31b2a5A7E595f3e952D7952 amount=1 tUSD8 deadline=+60m (payer)...
+    create tx: 0xf569967613145f66b7ad8aec1082465fbdb19a6ea3f2931790d68fc8ec2e1700 (block 4187903)
+    escrow id: 2
+    state after create: FUNDED (payer=0x8F3E972f8006aE76D55385cF9Df8bF86160983AA payee=0x363BB8fFb770ce36d31b2a5A7E595f3e952D7952 amount=1 tUSD8)
+
+[3] markDelivered (payee wallet)...
+    deliver tx: 0x9c7519fe84038c3c46df5c243f5dcdab8c9070f417b1f535e7a7cb435aeaac18 (block 4187920)
+    state after deliver: DELIVERED
+
+[4] release (payer)...
+    release tx: 0x5493eb763adfdeae2f095e2c7509bef01bd992887dc676ca76b15c814a04ffaa (block 4187938)
+    state after release: RELEASED
+
+payee tUSD8 balance now: 1
+== demo flow complete: FUNDED -> DELIVERED -> RELEASED (two wallets) ==
+
+### 3 - PROOF: independent read-back. ###
+Aevum Testnet (44005) — block 4187946 — rpc https://rpc-test.qday.info
+wallet 0x363BB8fFb770ce36d31b2a5A7E595f3e952D7952
+  tQDAY: 0.049999999999623008
+  tUSD8: 1
+escrow 0x55b9460db2a22a9fA70A8cBe2c665804167A42e5
+  tUSD8 allowance -> escrow: 0
+  nextId: 3
+  escrow #2: state=RELEASED
+    payer=0x8F3E972f8006aE76D55385cF9Df8bF86160983AA payee=0x363BB8fFb770ce36d31b2a5A7E595f3e952D7952
+    amount=1 tUSD8 deadline=2026-11-26T17:29:30.000Z
+    memo="demo invoice 2-wallet 2026-11-26T16:29:30Z"
+

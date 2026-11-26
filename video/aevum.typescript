@@ -1,0 +1,46 @@
+### 1 - PROBLEM: an invoice is a promise. ###
+Invoices run on trust: the payer pays first, the supplier delivers later.
+When trust breaks, someone loses money.
+AevumEscrow locks the payment in a contract instead.
+
+### 2 - LIVE: escrow 1 tUSD8 on Aevum Testnet. ###
+== AevumEscrow demo flow ==
+chain: Aevum Testnet (44005), rpc: https://rpc-test.qday.info
+signer (payer): 0x8F3E972f8006aE76D55385cF9Df8bF86160983AA
+payee:           0x8F3E972f8006aE76D55385cF9Df8bF86160983AA
+escrow contract: 0x55b9460db2a22a9fA70A8cBe2c665804167A42e5
+balances: tQDAY 0.999561512993513848 | tUSD8 5
+
+[1] approve tUSD8 -> escrow...
+    approve tx: 0x90b00663fcf9ad1f1d635b764cbd8c1eb7cef7f99ee313cd1103383d5d100789
+    approve confirmed
+
+[2] createEscrow amount=1 tUSD8 deadline=+60m memo="demo invoice 2026-11-26T15:53:05.580Z"
+    create tx: 0xd6fd8f1b9714d0e8f1cb1dd3f9f9553922ea540ec514ca8eba43882266add665
+    escrow id: 1
+    state after create: FUNDED (payer=0x8F3E972f8006aE76D55385cF9Df8bF86160983AA payee=0x8F3E972f8006aE76D55385cF9Df8bF86160983AA amount=1 tUSD8)
+
+[3] markDelivered (signer is payee)...
+    deliver tx: 0x0fb84e4e51cfa8f4a2f4bfb877854cae34f190b5e229c51ee62bc8b784ecba5a
+    state after deliver: DELIVERED
+
+[4] release (payer)...
+    release tx: 0x33bfed8cfea4d479679927cb06f459f86d0c4205ae99f09b9811c7a81499500e
+    state after release: RELEASED
+
+payee tUSD8 balance now: 5
+== demo flow complete: FUNDED -> DELIVERED -> RELEASED ==
+
+### 3 - PROOF: independent read-back. ###
+Aevum Testnet (44005) — block 4185799 — rpc https://rpc-test.qday.info
+wallet 0x8F3E972f8006aE76D55385cF9Df8bF86160983AA
+  tQDAY: 0.999140101993513848
+  tUSD8: 5
+escrow 0x55b9460db2a22a9fA70A8cBe2c665804167A42e5
+  tUSD8 allowance -> escrow: 0
+  nextId: 2
+  escrow #1: state=RELEASED
+    payer=0x8F3E972f8006aE76D55385cF9Df8bF86160983AA payee=0x8F3E972f8006aE76D55385cF9Df8bF86160983AA
+    amount=1 tUSD8 deadline=2026-11-26T16:53:19.000Z
+    memo="demo invoice 2026-11-26T15:53:05.580Z"
+

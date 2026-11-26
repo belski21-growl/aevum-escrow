@@ -1,0 +1,69 @@
+Script started on 2026-11-26 23:29:17+07:00 [COMMAND="/tmp/two-wallet-flow.sh" <not executed on terminal>]
+== AevumEscrow demo flow — TWO WALLETS ==
+chain: Aevum Testnet (44005), rpc: https://rpc-test.qday.info
+payer:  0x8F3E972f8006aE76D55385cF9Df8bF86160983AA
+payee:  0x363BB8fFb770ce36d31b2a5A7E595f3e952D7952 (separate wallet)
+escrow contract: 0x55b9460db2a22a9fA70A8cBe2c665804167A42e5
+next escrow id: 2
+
+[1] approve 1 tUSD8 -> escrow (payer)...
+blockNumber          4187894
+logs                 [{"address":"0x456569838f1d43009a91eba4263147afd7233483","topics":["0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925","0x0000000000000000000000008f3e972f8006ae76d55385cf9df8bf86160983aa","0x00000000000000000000000055b9460db2a22a9fa70a8cbe2c665804167a42e5"],"data":"0x00000000000000000000000000000000000000000000000000000000000f4240","blockHash":"0x6a1cb78094031255458bbb391aad06e2bdf42387b0053f16c3113de5c39d8c1b","blockNumber":"0x3fe6f6","transactionHash":"0x54a1c103cdf01ca273f9718bb6f42cc87e50078d15bc99b281a9b79216abb9a6","transactionIndex":"0x0","logIndex":"0x0","removed":false}]
+status               1 (success)
+transactionHash      0x54a1c103cdf01ca273f9718bb6f42cc87e50078d15bc99b281a9b79216abb9a6
+
+[2] createEscrow payee=0x363BB8fFb770ce36d31b2a5A7E595f3e952D7952 amount=1 tUSD8 deadline=+60m (payer)...
+blockNumber          4187903
+logs                 [{"address":"0x456569838f1d43009a91eba4263147afd7233483","topics":["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef","0x0000000000000000000000008f3e972f8006ae76d55385cf9df8bf86160983aa","0x00000000000000000000000055b9460db2a22a9fa70a8cbe2c665804167a42e5"],"data":"0x00000000000000000000000000000000000000000000000000000000000f4240","blockHash":"0xf2d58143273258f3100fb28eec33524f4f82ca41a77b252919c1469c3b7be4e8","blockNumber":"0x3fe6ff","transactionHash":"0xf569967613145f66b7ad8aec1082465fbdb19a6ea3f2931790d68fc8ec2e1700","transactionIndex":"0x0","logIndex":"0x0","removed":false},{"address":"0x55b9460db2a22a9fa70a8cbe2c665804167a42e5","topics":["0xdc9a04dd5e45e9ab6f396372e092b395e6523394518e770849fe9f49c61d96b5","0x0000000000000000000000000000000000000000000000000000000000000002","0x0000000000000000000000008f3e972f8006ae76d55385cf9df8bf86160983aa","0x000000000000000000000000363bb8ffb770ce36d31b2a5a7e595f3e952d7952"],"data":"0x00000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000000006b086c7a0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002a64656d6f20696e766f69636520322d77616c6c657420323032362d31312d32365431363a32393a33305a00000000000000000000000000000000000000000000","blockHash":"0xf2d58143273258f3100fb28eec33524f4f82ca41a77b252919c1469c3b7be4e8","blockNumber":"0x3fe6ff","transactionHash":"0xf569967613145f66b7ad8aec1082465fbdb19a6ea3f2931790d68fc8ec2e1700","transactionIndex":"0x0","logIndex":"0x1","removed":false}]
+status               1 (success)
+transactionHash      0xf569967613145f66b7ad8aec1082465fbdb19a6ea3f2931790d68fc8ec2e1700
+    escrow id: 2
+Aevum Testnet (44005) — block 4187908 — rpc https://rpc-test.qday.info
+wallet 0x8F3E972f8006aE76D55385cF9Df8bF86160983AA
+  tQDAY: 0.949140101990822024
+  tUSD8: 4
+escrow 0x55b9460db2a22a9fA70A8cBe2c665804167A42e5
+  tUSD8 allowance -> escrow: 0
+  nextId: 3
+  escrow #2: state=FUNDED
+    payer=0x8F3E972f8006aE76D55385cF9Df8bF86160983AA payee=0x363BB8fFb770ce36d31b2a5A7E595f3e952D7952
+    amount=1 tUSD8 deadline=2026-11-26T17:29:30.000Z
+    memo="demo invoice 2-wallet 2026-11-26T16:29:30Z"
+
+[3] markDelivered (payee wallet)...
+blockNumber          4187920
+logs                 [{"address":"0x55b9460db2a22a9fa70a8cbe2c665804167a42e5","topics":["0xfcc296b8bdd64e3f1d1faadef50cb2d6550f645316330fe57cb1dd7e0612ead0","0x0000000000000000000000000000000000000000000000000000000000000002"],"data":"0x","blockHash":"0xc5446ac72f0c192cd0210f938b653ef71166450854f35915e804599ce71934c6","blockNumber":"0x3fe710","transactionHash":"0x9c7519fe84038c3c46df5c243f5dcdab8c9070f417b1f535e7a7cb435aeaac18","transactionIndex":"0x0","logIndex":"0x0","removed":false}]
+status               1 (success)
+transactionHash      0x9c7519fe84038c3c46df5c243f5dcdab8c9070f417b1f535e7a7cb435aeaac18
+Aevum Testnet (44005) — block 4187925 — rpc https://rpc-test.qday.info
+wallet 0x8F3E972f8006aE76D55385cF9Df8bF86160983AA
+  tQDAY: 0.949140101990822024
+  tUSD8: 4
+escrow 0x55b9460db2a22a9fA70A8cBe2c665804167A42e5
+  tUSD8 allowance -> escrow: 0
+  nextId: 3
+  escrow #2: state=DELIVERED
+    payer=0x8F3E972f8006aE76D55385cF9Df8bF86160983AA payee=0x363BB8fFb770ce36d31b2a5A7E595f3e952D7952
+    amount=1 tUSD8 deadline=2026-11-26T17:29:30.000Z
+    memo="demo invoice 2-wallet 2026-11-26T16:29:30Z"
+
+[4] release (payer)...
+blockNumber          4187938
+logs                 [{"address":"0x456569838f1d43009a91eba4263147afd7233483","topics":["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef","0x00000000000000000000000055b9460db2a22a9fa70a8cbe2c665804167a42e5","0x000000000000000000000000363bb8ffb770ce36d31b2a5a7e595f3e952d7952"],"data":"0x00000000000000000000000000000000000000000000000000000000000f4240","blockHash":"0x0d54fc9c180ea9c4d7f47c1035aae292141025cbb502d9e10b3f1fab3b0ff7e4","blockNumber":"0x3fe722","transactionHash":"0x5493eb763adfdeae2f095e2c7509bef01bd992887dc676ca76b15c814a04ffaa","transactionIndex":"0x0","logIndex":"0x0","removed":false},{"address":"0x55b9460db2a22a9fa70a8cbe2c665804167a42e5","topics":["0xd5840651550c173a8bf246eede440a59253bc61eadb2e8887168faad2fad631d","0x0000000000000000000000000000000000000000000000000000000000000002"],"data":"0x00000000000000000000000000000000000000000000000000000000000f4240","blockHash":"0x0d54fc9c180ea9c4d7f47c1035aae292141025cbb502d9e10b3f1fab3b0ff7e4","blockNumber":"0x3fe722","transactionHash":"0x5493eb763adfdeae2f095e2c7509bef01bd992887dc676ca76b15c814a04ffaa","transactionIndex":"0x0","logIndex":"0x1","removed":false}]
+status               1 (success)
+transactionHash      0x5493eb763adfdeae2f095e2c7509bef01bd992887dc676ca76b15c814a04ffaa
+Aevum Testnet (44005) — block 4187946 — rpc https://rpc-test.qday.info
+wallet 0x363BB8fFb770ce36d31b2a5A7E595f3e952D7952
+  tQDAY: 0.049999999999623008
+  tUSD8: 1
+escrow 0x55b9460db2a22a9fA70A8cBe2c665804167A42e5
+  tUSD8 allowance -> escrow: 0
+  nextId: 3
+  escrow #2: state=RELEASED
+    payer=0x8F3E972f8006aE76D55385cF9Df8bF86160983AA payee=0x363BB8fFb770ce36d31b2a5A7E595f3e952D7952
+    amount=1 tUSD8 deadline=2026-11-26T17:29:30.000Z
+    memo="demo invoice 2-wallet 2026-11-26T16:29:30Z"
+
+== demo flow complete: FUNDED -> DELIVERED -> RELEASED (two wallets) ==
+
+Script done on 2026-11-26 23:30:23+07:00 [COMMAND_EXIT_CODE="0"]

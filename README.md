@@ -61,7 +61,8 @@ the explorer.
    deliver → release, prints tx hashes + state after each step).
 4. **Open the UI** — paste the deployed address into `ui/config.js`,
    serve `ui/` statically (e.g. `python3 -m http.server`), connect
-   MetaMask, use the form.
+   MetaMask, use the form. Or open the live UI (GitHub Pages):
+   https://belski21-growl.github.io/aevum-escrow/ui/
 5. **Verify** — `node scripts/check-state.mjs <wallet> <escrow-id>` and
    the explorer link in `DEPLOY.md`.
 
@@ -94,7 +95,8 @@ node scripts/check-state.mjs 0x8F3E972f8006aE76D55385cF9Df8bF86160983AA
 | Explorer | `https://explorer-test.qday.info` |
 | Gas token | tQDAY (18 decimals) |
 | tUSD8 (ERC-20, 6 decimals) | `0x456569838f1d43009A91ebA4263147Afd7233483` |
-| AevumEscrow | _(fill after deploy — see `DEPLOY.md`)_ |
+| AevumEscrow | `0x55b9460db2a22a9fA70A8cBe2c665804167A42e5` (deployed live 26 Nov 2026 ~22:49 WIB; deploy tx `0xf49e19a899d2f76df102e8d3c39714f5626f271fc70042955d1c218bf334fcca`) |
+| Live UI (GitHub Pages) | https://belski21-growl.github.io/aevum-escrow/ui/ (verified HTTP 200, 26 Nov ~23:42 WIB) |
 
 ## Faucet — how to claim (and its CURRENT status)
 
@@ -121,11 +123,7 @@ node scripts/check-state.mjs 0x8F3E972f8006aE76D55385cF9Df8bF86160983AA
   Verified 26 Nov 2026: work wallet `0x8F3E…` holds 0 ETH on mainnet
   (gate FAILS for that address); personal wallet `0xa718…` holds
   ~0.000645 ETH (gate PASSES).
-- **⚠️ LIVE STATUS — verified 26 Nov 2026 ~22:40 WIB via eth_call:**
-  the faucet is currently **PAUSED** (`paused()` = true; a simulated
-  `claim()` reverts with custom error `Paused()`) **and EMPTY**
-  (0 tQDAY and 0 tUSD8 in the contract). Claims will fail until the
-  QDay team unpauses and refills it. Check live before claiming:
+- **⚠️ LIVE STATUS — verified 26 Nov 2026 ~22:40 WIB via eth_call, RE-CHECKED ~23:26 WIB: STILL PAUSED + EMPTY** — `paused()` = true (a simulated `claim()` reverts `Paused()`), 0 tQDAY and 0 tUSD8 in the contract. Claims fail until the QDay team unpauses + refills; funding for escrow #2 still came via Discord `/faucet`. Check live before claiming:
   `cast call 0xE5074CBbd046AFb491EB8692abD6cF7ECCC6dEE5 "paused()" --rpc-url https://rpc-test.qday.info`
   (expect `false` when healthy) and `cast balance` on the same address.
 
@@ -160,18 +158,21 @@ package `viem-aa-sdk-compatible` — not `viem` itself.
   releasing only after real delivery.
 - **Payer == payee is allowed** by the contract (useful for the single-
   wallet demo); a real invoice should use two different wallets.
-- **Faucet is paused + empty as of 26 Nov 2026 ~22:40 WIB** (see above) —
+- **Faucet is paused + empty as of 26 Nov 2026 ~23:26 WIB** (re-checked; see above) —
   funding the deploy wallet depends on the faucet coming back, the
   Discord route, or a manual transfer.
 - **Demo script is single-wallet by default.** With `PAYEE_ADDRESS`
   unset, payer == payee; set it to a second wallet for a realistic
   split (the script then prints the exact `cast` command for the
-  payee's `markDelivered` step).
+  payee's `markDelivered` step). A real two-wallet run was done live
+  26 Nov ~23:30 WIB (escrow #2: payer `0x8F3E…`, payee `0x363B…`,
+  FUNDED → DELIVERED → RELEASED; see `video/demo-run-2wallet.typescript`
+  and demo video v3).
 
 ## Roadmap (if time allows before 11 Dec 2026)
 
-1. Deploy to Aevum Testnet + run the live E2E flow, record tx hashes.
-2. Demo video (≤3 min) of the UI flow.
+1. ~~Deploy to Aevum Testnet + run the live E2E flow, record tx hashes.~~ DONE 26 Nov ~22:49–23:30 WIB — deploy + E2E #0/#1 (1 wallet) + E2E #2 (2 wallets, escrow #2).
+2. ~~Demo video (≤3 min) of the UI flow.~~ DONE — v1 (1 wallet, live on YouTube) + v3 (2 wallets, file `video/aevum-escrow-demo-v3.mp4`, 82.7 s).
 3. Publish repo (public GitHub) + submit on DoraHacks.
 4. Nice-to-have only: per-escrow `deliveredAt` timestamp in `getEscrow`;
    a second demo run with two wallets; UI polish.
