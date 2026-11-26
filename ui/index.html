@@ -22,6 +22,7 @@
 <p class="muted">Invoice escrow in tUSD8 on <b>Aevum Testnet</b> (chain 44005).
 Payer locks funds &rarr; payee marks delivered &rarr; payer releases.
 Refund if the deadline passes undelivered. No owner, no fees. Testnet only.</p>
+<p class="muted">Contract: <code id="contractAddr"></code> · <a id="contractLink" href="#" target="_blank" rel="noopener">view on explorer</a></p>
 
 <p>
   <button id="connectBtn">Connect MetaMask</button>
@@ -69,6 +70,9 @@ const STATES = ["FUNDED", "DELIVERED", "RELEASED", "REFUNDED"];
 let provider, signer, account, escrow, token;
 
 const $ = (id) => document.getElementById(id);
+// Show the deployed contract address (single source of truth: config.js).
+$("contractAddr").textContent = CONFIG.ESCROW_ADDRESS;
+$("contractLink").href = CONFIG.EXPLORER_URL + "/address/" + CONFIG.ESCROW_ADDRESS;
 function log(msg) { $("log").textContent += msg + "\n"; }
 function escrowReady() {
   if (!signer) { log("Connect MetaMask first."); return false; }
